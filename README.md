@@ -1,5 +1,7 @@
 # DojoMeeting
 
+![](DojoMeeting.png)
+
 ## DojoMeeting とは
 
 DojoMeetingは、CoderDojoに関心のある人たちが、気軽につながり、情報交換を楽しむ場です。
