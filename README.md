@@ -69,7 +69,7 @@ npm run build    # 型チェックと本番ビルド（dist/ に出力）
 | イラストの人たち | `src/utils/people.ts` |
 | 色・文字・余白 | `src/styles/global.css` |
 | SNSでシェアしたときの画像（OGP） | `design/og.svg` を直し、`src/assets/og.png`（1200×630）に書き出す |
-| connpassのカバー画像・アイコン | `design/connpass-cover.svg`・`design/connpass-icon.svg` を直し、同じ名前のPNGに書き出す（1980×810、800×800） |
+| connpassのカバー画像・アイコン | `design/connpass-cover.svg`・`design/connpass-icon.svg` を直し、同じ名前のPNGに書き出す（2360×400、800×800） |
 | favicon | `public/favicon.svg` を直し、`favicon.ico`（16・32・48px）と `apple-touch-icon.png`（180px）に書き出す |
 
 OGP画像の書き出し例：`rsvg-convert -w 1200 -h 630 design/og.svg -o src/assets/og.png`
