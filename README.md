@@ -49,3 +49,27 @@ DojoMeetingは、誰かが企画したイベントに参加するだけのもの
 開催告知、参加者募集用に [DojoMeeting - connpass](https://dojo-meeting.connpass.com/) を使っていただいて結構ですので、ご希望の方は、connpassのアカウントを[GitHubのIssue](https://github.com/kwaka1208/DojoMeeting/issues/new/choose)からお知らせください。
 
 **まずは気軽に集まって、話してみませんか？**
+
+---
+
+## サイトの開発
+
+紹介サイトは [Astro](https://astro.build/) 7 で作っています。Node.js 22.12以上が必要です。
+
+```sh
+npm ci
+npm run dev      # 開発サーバー
+npm run build    # 型チェックと本番ビルド（dist/ に出力）
+```
+
+| 変えたいもの | 場所 |
+|---|---|
+| サイト名・リンク・ナビ・よくある質問 | `src/consts.ts` |
+| トップページの文章 | `src/pages/index.astro` |
+| イラストの人たち | `src/utils/people.ts` |
+| 色・文字・余白 | `src/styles/global.css` |
+| SNSでシェアしたときの画像 | `DojoMeeting.png` |
+
+「みんなの話題」には、`theme` ラベルの付いた受付中のIssueが自動で載ります。載せたくない話題は、Issueを閉じるかラベルを外すと消えます。
+
+`main` に反映すると、GitHub Actionsが GitHub Pages（https://kwaka1208.github.io/DojoMeeting/ ）へ公開します。初回だけ、リポジトリの Settings → Pages で Source を「GitHub Actions」にしてください。

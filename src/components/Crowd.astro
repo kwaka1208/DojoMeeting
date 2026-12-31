@@ -1,0 +1,42 @@
+---
+import Person from './Person.astro';
+import { BACK, FRONT } from '@/utils/people';
+---
+
+<div class="crowd" data-crowd aria-hidden="true">
+  <div class="row back">
+    {BACK.map((look, i) => <div class="member" style={`--i:${i}`}><Person look={look} /></div>)}
+  </div>
+  <div class="row front">
+    {FRONT.map((look, i) => <div class="member" style={`--i:${i}`}><Person look={look} /></div>)}
+  </div>
+</div>
+
+<style>
+  .crowd {
+    --w: clamp(118px, 13.2vw, 210px);
+    position: relative;
+    height: calc(var(--w) * 2.1);
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+  /* 後ろの列が立つ地面 */
+  .crowd::before { content: ''; position: absolute; inset: auto 0 0; height: calc(var(--w) * 0.42); background: rgb(42 16 64 / 0.12); }
+  .row { position: absolute; left: 50%; bottom: 0; display: flex; align-items: flex-end; translate: -50% 0; }
+  .back { bottom: calc(var(--w) * 0.34); }
+  .member { flex: none; width: var(--w); margin-inline: calc(var(--w) * -0.17); }
+  .member { animation: arrive 0.6s cubic-bezier(0.2, 1.3, 0.4, 1) backwards; animation-delay: calc(var(--i) * 60ms); }
+  .front .member { animation-delay: calc(250ms + var(--i) * 60ms); }
+  .member :global(.body) { transform-origin: 50% 100%; transform-box: view-box; }
+  .member:hover :global(.body) { animation: jump 0.5s ease-out; }
+  .crowd:global(.greeting) .member :global(.body) { animation: jump 0.5s ease-out 3; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes arrive { from { transform: translateY(70%); opacity: 0; } }
+  @keyframes jump {
+    0%, 100% { transform: none; }
+    20% { transform: scale(1.05, 0.93); }
+    55% { transform: translateY(-30px) scale(0.98, 1.03); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .member, .member :global(.body) { animation: none !important; }
+  }
+</style>

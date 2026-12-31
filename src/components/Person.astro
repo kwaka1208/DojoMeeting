@@ -1,0 +1,131 @@
+---
+import type { PersonLook } from '@/utils/people';
+
+interface Props {
+  look: PersonLook;
+  /** full: 全身 / bust: 胸から上 */
+  crop?: 'full' | 'bust';
+}
+
+const { look, crop = 'full' } = Astro.props;
+const { skin, hair, hairColor, top, bottom, bottomStyle = 'pants', pose = 'stand' } = look;
+
+// 足元を y=400 にそろえ、上へ積み上げる
+const GROUND = 400;
+const [legFull, torso] = { adult: [130, 104], teen: [100, 90], child: [64, 72] }[look.height];
+const leg = look.wheelchair ? 62 : legFull;
+const hip = GROUND - 8 - leg;
+const shoulder = hip - torso;
+const head = shoulder - 40; // 頭の中心
+const cloth = { pants: 1, shorts: 0.45, skirt: 0 }[bottomStyle];
+const armLen = torso * 0.86;
+const viewBox = crop === 'bust' ? `20 ${head - 62} 160 160` : '0 0 200 404';
+const raised = (side: 1 | -1) => ({
+  upper: `M${100 + side * 27} ${shoulder + 14} L${100 + side * 54} ${shoulder + 26}`,
+  lower: `M${100 + side * 54} ${shoulder + 26} L${100 + side * 66} ${shoulder - 20}`,
+  hand: [100 + side * 67, shoulder - 28] as const,
+});
+const down = (side: 1 | -1) => ({
+  upper: `M${100 + side * 27} ${shoulder + 14} L${100 + side * 38} ${shoulder + armLen * 0.55}`,
+  lower: `M${100 + side * 38} ${shoulder + armLen * 0.55} L${100 + side * 40} ${shoulder + armLen}`,
+  hand: [100 + side * 40, shoulder + armLen + 7] as const,
+});
+const arms = [
+  { up: pose === 'cheer', ...(pose === 'cheer' ? raised(-1) : down(-1)) },
+  { up: pose === 'cheer' || pose === 'wave', ...(pose === 'cheer' || pose === 'wave' ? raised(1) : down(1)) },
+];
+---
+
+<svg class="person" viewBox={viewBox} aria-hidden="true" focusable="false">
+  <g class="body">
+    {look.wheelchair && (
+      <g fill="none" stroke="#2A1040" stroke-width="8">
+        <ellipse cx="54" cy={GROUND - 48} rx="9" ry="44" />
+        <ellipse cx="146" cy={GROUND - 48} rx="9" ry="44" />
+      </g>
+    )}
+
+    {hair === 'long' && <rect x="62" y={head - 30} width="76" height="98" rx="30" fill={hairColor} />}
+    {hair === 'ponytail' && <path d={`M124 ${head - 22} q38 2 30 58 q-22 -4 -28 -30z`} fill={hairColor} />}
+    {hair === 'afro' && <circle cx="100" cy={head - 14} r="50" fill={hairColor} />}
+    {hair === 'curly' && (
+      <g fill={hairColor}>
+        <circle cx="68" cy={head - 4} r="17" /><circle cx="70" cy={head - 26} r="18" />
+        <circle cx="132" cy={head - 4} r="17" /><circle cx="130" cy={head - 26} r="18" />
+      </g>
+    )}
+    {hair === 'bun' && <circle cx="100" cy={head - 48} r="17" fill={hairColor} />}
+    {hair === 'hijab' && <path d={`M60 ${head} a40 42 0 0 1 80 0 v34 q0 18 -18 18 h-44 q-18 0 -18 -18z`} fill={hairColor} />}
+
+    <g>
+      <rect x="77" y={hip - 4} width="18" height={leg + 4} fill={skin} />
+      <rect x="105" y={hip - 4} width="18" height={leg + 4} fill={skin} />
+      {cloth > 0 && (
+        <g fill={bottom}>
+          <rect x="74" y={hip - 4} width="23" height={leg * cloth + 2} />
+          <rect x="103" y={hip - 4} width="23" height={leg * cloth + 2} />
+          <rect x="74" y={hip - 6} width="52" height="18" />
+        </g>
+      )}
+      {bottomStyle === 'skirt' && <path d={`M74 ${hip - 6} h52 l12 ${leg * 0.5} h-76z`} fill={bottom} />}
+      {look.wheelchair && <rect x="66" y={hip - 4} width="68" height="24" rx="12" fill={bottom} />}
+      <path d={`M98 ${GROUND} h-32 q0 -14 14 -14 h18z M102 ${GROUND} h32 q0 -14 -14 -14 h-18z`} fill="#2A1040" />
+    </g>
+
+    <rect x="91" y={shoulder - 14} width="18" height="24" fill={skin} />
+    <path d={`M72 ${hip + 2} V${shoulder + 20} q0 -18 18 -18 h20 q18 0 18 18 V${hip + 2}z`} fill={top} />
+    {hair !== 'hijab' && <path d={`M88 ${shoulder + 1} a12 11 0 0 0 24 0z`} fill={skin} />}
+
+    {pose !== 'laptop' && arms.map((arm) => (
+      <g class:list={['arm', arm.up && 'up']}>
+        <path d={arm.lower} stroke={skin} stroke-width="14" stroke-linecap="round" />
+        <path d={arm.upper} stroke={top} stroke-width="20" stroke-linecap="round" />
+        <circle cx={arm.hand[0]} cy={arm.hand[1]} r="11" fill={skin} />
+      </g>
+    ))}
+
+    <circle cx="67" cy={head + 4} r="8" fill={skin} />
+    <circle cx="133" cy={head + 4} r="8" fill={skin} />
+    <rect x="68" y={head - 34} width="64" height="68" rx="30" fill={skin} />
+    <circle cx="80" cy={head + 11} r="6" fill="#FF5C5C" opacity=".35" />
+    <circle cx="120" cy={head + 11} r="6" fill="#FF5C5C" opacity=".35" />
+    {look.beard && <path d={`M69 ${head + 4} q6 8 14 6 h34 q8 2 14 -6 q2 34 -31 34 q-33 0 -31 -34z`} fill={hairColor} />}
+    <circle cx="87" cy={head - 1} r="4" fill="#2A1040" />
+    <circle cx="113" cy={head - 1} r="4" fill="#2A1040" />
+    <path d={`M87 ${head + 11} h26 a13 13 0 0 1 -26 0z`} fill="#fff" stroke="#2A1040" stroke-width="2.5" stroke-linejoin="round" />
+    {look.glasses && (
+      <g fill="none" stroke="#2A1040" stroke-width="3">
+        <circle cx="86" cy={head - 1} r="11" /><circle cx="114" cy={head - 1} r="11" /><path d={`M97 ${head - 1} h6`} />
+      </g>
+    )}
+
+    <g fill={hairColor}>
+      {(hair === 'short' || hair === 'bun' || hair === 'ponytail' || hair === 'gray') && (
+        <path d={`M66 ${head - 4} q-4 -40 34 -40 q38 0 34 40 q-8 -4 -9 -14 q-28 0 -40 -8 q-6 14 -19 22z`} />
+      )}
+      {(hair === 'afro' || hair === 'curly') && <path d={`M67 ${head - 6} q-2 -38 33 -38 q35 0 33 38 q-10 -12 -33 -12 q-23 0 -33 12z`} />}
+      {hair === 'bob' && <path d={`M60 ${head + 24} V${head - 4} a40 40 0 0 1 80 0 V${head + 24} h-14 V${head - 12} h-52 V${head + 24}z`} />}
+      {hair === 'long' && <path d={`M66 ${head - 2} q-2 -42 34 -42 q36 0 34 42 q-14 -6 -20 -24 q-16 18 -48 24z`} />}
+      {hair === 'spiky' && <path d={`M66 ${head - 4} l-6 -26 l14 4 l2 -20 l15 10 l9 -18 l10 18 l14 -10 l2 20 l14 -4 l-6 26 q-8 -12 -14 -14 h-40 q-6 2 -14 14z`} />}
+      {hair === 'cap' && <path d={`M66 ${head - 12} q0 -34 34 -34 q34 0 34 34 h18 q6 0 4 8 h-90z`} />}
+    </g>
+    {hair === 'hijab' && (
+      <path d={`M60 ${head} a40 42 0 0 1 80 0 v34 q0 18 -18 18 h-44 q-18 0 -18 -18z M76 ${head - 2} v14 a24 22 0 0 0 48 0 v-14 a24 22 0 0 0 -48 0z`} fill={hairColor} fill-rule="evenodd" />
+    )}
+
+    {pose === 'laptop' && (
+      <g>
+        <path d={`M73 ${shoulder + 16} L62 ${shoulder + 50}`} stroke={top} stroke-width="20" stroke-linecap="round" />
+        <path d={`M127 ${shoulder + 16} L138 ${shoulder + 50}`} stroke={top} stroke-width="20" stroke-linecap="round" />
+        <rect x="66" y={shoulder + 24} width="68" height="44" rx="5" fill="#2A1040" />
+        <circle cx="100" cy={shoulder + 46} r="6" fill="#FFD21F" />
+        <circle cx="66" cy={shoulder + 62} r="11" fill={skin} />
+        <circle cx="134" cy={shoulder + 62} r="11" fill={skin} />
+      </g>
+    )}
+  </g>
+</svg>
+
+<style>
+  .person { display: block; width: 100%; height: auto; overflow: visible; }
+</style>

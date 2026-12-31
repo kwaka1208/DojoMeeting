@@ -1,0 +1,21 @@
+---
+import Person from '@/components/Person.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { SITE } from '@/consts';
+import { FRONT } from '@/utils/people';
+---
+
+<BaseLayout title={`ページが見つかりません｜${SITE.name}`} description="お探しのページは見つかりませんでした。" noindex>
+  <main id="main">
+    <div class="who"><Person look={FRONT[2]!} /></div>
+    <h1>ページが<wbr />見つかりません</h1>
+    <p>ページが移動したか、URLが違うようです。</p>
+    <a class="button" href={import.meta.env.BASE_URL.replace(/\/?$/, '/')}>みんなのいるトップへ戻る</a>
+  </main>
+</BaseLayout>
+
+<style>
+  main { display: grid; place-content: center; justify-items: center; gap: var(--s4); min-height: 100svh; padding: var(--s5); background: var(--yellow); text-align: center; }
+  h1 { font-size: var(--text-h2); color: var(--purple); }
+  .who { width: 150px; }
+</style>
