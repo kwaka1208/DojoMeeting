@@ -28,8 +28,8 @@ export const NAV = [
 
 export const FAQ = [
   {
-    q: 'CoderDojoに参加していなくても行けますか？',
-    a: 'はい、行けます。DojoMeetingは、CoderDojoに参加しているかどうかも年齢も問いません。興味や関心があれば、どなたでも歓迎します。',
+    q: 'CoderDojoに参加していなくても参加できますか？',
+    a: 'はい、参加できます。DojoMeetingは、CoderDojoに参加しているかどうかも年齢も問いません。興味や関心があれば、どなたでも歓迎します。',
   },
   {
     q: '出した話題は必ず取り上げられますか？',
