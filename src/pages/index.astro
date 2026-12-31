@@ -194,12 +194,12 @@ const jsonLd = {
 <style>
   .top { position: sticky; top: 0; z-index: 10; background: var(--yellow); }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 64px; }
-  .logo { display: inline-flex; align-items: center; min-height: 44px; font: 400 1.375rem/1 var(--display); color: var(--purple); text-decoration: none; }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; font: 800 1.375rem/1 var(--font); color: var(--purple); text-decoration: none; }
   .wide ul { display: flex; gap: var(--s4); }
   nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 1rem; text-decoration: none; }
   nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
 
-  .menu-button { display: none; min-height: 44px; padding: 0 var(--s4); border: 3px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 700 1rem/1 var(--body); cursor: pointer; }
+  .menu-button { display: none; min-height: 44px; padding: 0 var(--s4); border: 3px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 700 1rem/1 var(--font); cursor: pointer; }
   .menu { inset: 72px var(--gutter) auto auto; margin: 0; padding: var(--s3) var(--s5); border: 3px solid var(--ink); border-radius: var(--radius); background: #fff; color: var(--ink); }
   .menu a { min-width: 160px; }
 
@@ -236,7 +236,7 @@ const jsonLd = {
   .steps li { counter-increment: step; position: relative; padding-left: 80px; }
   .steps li::before {
     content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center;
-    width: 56px; height: 56px; border-radius: 50%; background: var(--purple); color: #fff; font: 400 1.5rem/1 var(--display);
+    width: 56px; height: 56px; border-radius: 50%; background: var(--purple); color: #fff; font: 800 1.5rem/1 var(--font);
   }
   .steps a { font-weight: 700; }
 
@@ -254,7 +254,7 @@ const jsonLd = {
   .base { position: relative; background: var(--ink); color: #fff; padding-block: var(--s4); }
   .base :focus-visible { outline-color: #fff; box-shadow: none; }
   .base .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s4); }
-  .base p { font-family: var(--display); }
+  .base p { font-weight: 800; }
   .base ul { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }
   .base a { display: inline-flex; align-items: center; min-height: 44px; }
 
