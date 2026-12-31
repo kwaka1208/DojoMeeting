@@ -1,0 +1,278 @@
+---
+import { getCollection } from 'astro:content';
+import Bubble from '@/components/Bubble.astro';
+import Crowd from '@/components/Crowd.astro';
+import Person from '@/components/Person.astro';
+import Scene from '@/components/Scene.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { FAQ, LINKS, NAV, SITE } from '@/consts';
+import { BACK, FRONT } from '@/utils/people';
+
+const topics = (await getCollection('topics')).sort((a, b) => +b.data.createdAt - +a.data.createdAt);
+const everyone = [...FRONT, ...BACK];
+const colors = ['var(--yellow)', '#fff', 'var(--pink)', 'var(--sky)', 'var(--lime)'];
+const date = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'long', timeZone: 'Asia/Tokyo' });
+
+const scenes = [
+  { kind: 'online', title: 'オンラインで', text: '遠くのDojoの人とも、家から顔を合わせて話せます。' },
+  { kind: 'cafe', title: 'カフェで', text: '近くのチャンピオン同士、お茶を飲みながらの情報交換に。' },
+  { kind: 'party', title: '飲み会で', text: 'たまには飲みながら、ゆっくり話すのもいい時間です。' },
+] as const;
+
+const people = [
+  { look: FRONT[4]!, title: 'Dojoを支えている人', text: 'チャンピオン、メンター、ボランティアの方。運営の悩みも工夫も持ち寄れます。' },
+  { look: FRONT[1]!, title: '通っている子と保護者', text: 'CoderDojoに参加している子どもたちと、保護者の方。' },
+  { look: BACK[2]!, title: 'これから始めたい人', text: 'CoderDojoに興味がある方、自分の街で始めてみたい方。' },
+  { look: FRONT[6]!, title: 'ちょっと気になる人', text: 'まだ参加していないけれど、活動に関心がある方。' },
+];
+
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': `${url}#org`, name: SITE.name, url, description: SITE.description, sameAs: [LINKS.connpass, LINKS.repo] },
+    { '@type': 'WebSite', name: SITE.name, url, inLanguage: 'ja', publisher: { '@id': `${url}#org` } },
+    { '@type': 'FAQPage', mainEntity: FAQ.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ],
+};
+---
+
+<BaseLayout title={SITE.title} description={SITE.description} jsonLd={jsonLd}>
+  <header class="top">
+    <div class="wrap bar">
+      <a class="logo" href="#main">{SITE.name}</a>
+      <nav class="wide" aria-label="ページ内">
+        <ul>{NAV.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+      </nav>
+      <button class="menu-button" type="button" popovertarget="menu">メニュー</button>
+      <nav class="menu" id="menu" popover aria-label="メニュー">
+        <ul>{NAV.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <h1>CoderDojoの<wbr />ことを<br />わいわい話そう</h1>
+        <div>
+          <p class="lead">DojoMeetingは、CoderDojoに関心のある人たちが、気軽につながり、情報交換を楽しむ場です。</p>
+          <div class="actions">
+            <a class="button" href={LINKS.connpass}>開催予定をconnpassで見る</a>
+            <button class="button light" type="button" data-greet>みんなに手をふる</button>
+          </div>
+        </div>
+        {topics.length > 0 && (
+          <ul class="chatter" aria-label="いま出ている話題">
+            {topics.slice(0, 3).map(({ data }) => <li><Bubble href={data.url}>{data.title}</Bubble></li>)}
+          </ul>
+        )}
+      </div>
+      <Crowd />
+    </section>
+
+    <section class="section topics" id="topics">
+      <div class="wrap">
+        <h2>いま、みんなが<wbr />話したいこと</h2>
+        <p class="lead">DojoMeetingで話したい話題を、GitHubで集めています。気になる話題には、コメントやリアクションをどうぞ。</p>
+        <ul class="wall">
+          {topics.map(({ data }, i) => (
+            <li>
+              <Bubble href={data.url} color={colors[i % colors.length]}>
+                <span class="topic">{data.title}</span>
+                <span class="meta"><time datetime={data.createdAt.toISOString()}>{date.format(data.createdAt)}</time>{data.comments > 0 && <span>コメント{data.comments}件</span>}</span>
+              </Bubble>
+              <div class="face"><Person look={everyone[(i * 5 + 3) % everyone.length]!} crop="bust" /></div>
+            </li>
+          ))}
+          <li>
+            <Bubble href={LINKS.newTopic} dashed>
+              <span class="topic">つぎは、あなたの話題を</span>
+              <span class="meta">GitHubで話題を出す</span>
+            </Bubble>
+          </li>
+        </ul>
+        <p class="note">出した話題が必ず取り上げられるとは限りません。ここにない話題を、その場で自由に話すのも歓迎です。</p>
+      </div>
+    </section>
+
+    <section class="section" id="style">
+      <div class="wrap">
+        <h2>場所も、形式も、<wbr />自由です</h2>
+        <p class="lead">DojoMeetingに決まったルールや形式はありません。誰でも、どこでも、気軽に開けます。</p>
+        <ul class="scenes">
+          {scenes.map((scene) => (
+            <li><Scene kind={scene.kind} /><h3>{scene.title}</h3><p>{scene.text}</p></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section people" id="people">
+      <div class="wrap">
+        <h2>CoderDojoが気になる人なら、<wbr />だれでも</h2>
+        <p class="lead">DojoMeetingは、CoderDojoに参加しているかどうかも、年齢も問いません。</p>
+        <ul class="types">
+          {people.map((person) => (
+            <li>
+              <div class="figure"><Person look={person.look} /></div>
+              <div class="caption"><h3>{person.title}</h3><p>{person.text}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="section host" id="host">
+      <div class="wrap host-grid">
+        <div>
+          <h2>あなたの街でも、<wbr />開いてみませんか</h2>
+          <p class="lead">「近くのチャンピオンと話したい」「オンラインでちょっと集まりたい」。そんなきっかけで十分です。DojoMeetingは、どの地域の方でも自由に開けます。</p>
+        </div>
+        <ol class="steps">
+          <li><h3>集まり方を決める</h3><p>日にちと場所、オンラインか対面か。形式は自由です。</p></li>
+          <li>
+            <h3>connpassを使うなら、知らせる</h3>
+            <p>告知と参加者募集に、DojoMeetingのconnpassを使えます。使わなくてもかまいません。</p>
+            <p><a href={LINKS.requestConnpass}>GitHubでconnpassのアカウントを知らせる</a></p>
+          </li>
+          <li><h3>集まって、話す</h3><p>出ている話題から選んでも、その場の話でも。</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap faq-grid">
+        <h2>よくある質問</h2>
+        <div>
+          {FAQ.map(({ q, a }) => <details><summary>{q}</summary><p>{a}</p></details>)}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap closing">
+      <h2>まずは気軽に<wbr />集まって<br />話してみませんか</h2>
+      <div class="actions">
+        <a class="button" href={LINKS.connpass}>開催予定をconnpassで見る</a>
+        <a class="button light" href={LINKS.newTopic}>話したい話題を出す</a>
+      </div>
+    </div>
+    <Crowd />
+    <div class="base">
+      <div class="wrap">
+        <p>{SITE.name}</p>
+        <ul>
+          <li><a href={LINKS.connpass}>connpass</a></li>
+          <li><a href={LINKS.repo}>GitHub</a></li>
+          <li><a href={LINKS.topics}>話題の一覧</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+</BaseLayout>
+
+<script>
+  const menu = document.getElementById('menu');
+  menu?.addEventListener('click', (event) => {
+    if ((event.target as Element).closest('a')) menu.hidePopover();
+  });
+
+  const crowd = document.querySelector<HTMLElement>('[data-crowd]');
+  let timer: number | undefined;
+  document.querySelector('[data-greet]')?.addEventListener('click', () => {
+    if (!crowd) return;
+    crowd.classList.remove('greeting');
+    void crowd.offsetWidth; // 続けて押してもアニメーションをやり直す
+    crowd.classList.add('greeting');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => crowd.classList.remove('greeting'), 2200);
+  });
+</script>
+
+<style>
+  .top { position: sticky; top: 0; z-index: 10; background: var(--yellow); }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 64px; }
+  .logo { display: inline-flex; align-items: center; min-height: 44px; font: 400 1.375rem/1 var(--display); color: var(--purple); text-decoration: none; }
+  .wide ul { display: flex; gap: var(--s4); }
+  nav a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; font-size: 1rem; text-decoration: none; }
+  nav a:hover { text-decoration: underline; text-decoration-thickness: 3px; }
+
+  .menu-button { display: none; min-height: 44px; padding: 0 var(--s4); border: 3px solid var(--ink); border-radius: 999px; background: transparent; color: var(--ink); font: 700 1rem/1 var(--body); cursor: pointer; }
+  .menu { inset: 72px var(--gutter) auto auto; margin: 0; padding: var(--s3) var(--s5); border: 3px solid var(--ink); border-radius: var(--radius); background: #fff; color: var(--ink); }
+  .menu a { min-width: 160px; }
+
+  .hero { background: var(--yellow); padding-top: clamp(24px, 4vw, 56px); overflow: clip; }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 0 var(--s6); }
+  h1 { grid-column: 1 / -1; color: var(--purple); }
+  .hero .lead { max-width: 30em; margin-block: var(--s4) var(--s5); }
+  .chatter { display: grid; gap: var(--s5); align-content: end; justify-items: start; position: relative; z-index: 1; }
+  .chatter li:nth-child(2) { justify-self: end; }
+  .hero :global(.crowd) { margin-top: var(--s5); }
+
+  .topics { background: var(--purple); color: #fff; }
+  .topics :focus-visible { outline-color: #fff; box-shadow: none; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--s6) var(--s4); margin-top: var(--s6); }
+  .wall li:nth-child(even) { margin-top: var(--s5); }
+  .topic { display: block; font-size: var(--text-h3); word-break: auto-phrase; }
+  .meta { display: flex; flex-wrap: wrap; gap: 0 var(--s3); margin-top: var(--s2); font-size: var(--text-small); }
+  .face { width: 88px; height: 88px; margin: 28px 0 0 var(--s2); border-radius: 50%; overflow: hidden; background: #fff; }
+  .face :global(svg) { overflow: hidden; }
+  .note { margin-top: var(--s6); max-width: 42em; }
+
+  .scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s6); }
+  .scenes h3 { margin-top: var(--s4); }
+
+  .people { background: var(--sky); padding-bottom: 0; }
+  .types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 var(--s4); margin-top: var(--s5); }
+  .types li { display: grid; grid-template-rows: subgrid; grid-row: span 2; }
+  .figure { width: min(100%, 190px); margin-inline: auto; align-self: end; }
+  .caption { position: relative; padding: var(--s4) 0 var(--s6); }
+
+  .host { background: var(--lime); }
+  .host-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s6) clamp(32px, 6vw, 88px); }
+  .steps { counter-reset: step; display: grid; gap: var(--s5); }
+  .steps li { counter-increment: step; position: relative; padding-left: 80px; }
+  .steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center;
+    width: 56px; height: 56px; border-radius: 50%; background: var(--purple); color: #fff; font: 400 1.5rem/1 var(--display);
+  }
+  .steps a { font-weight: 700; }
+
+  .faq-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--s5) var(--s6); }
+  details { border-bottom: 2px solid var(--ink); }
+  summary { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); padding-block: var(--s4); font-size: var(--text-h3); font-weight: 700; line-height: 1.5; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ''; flex: none; width: 14px; height: 14px; margin-right: var(--s2); border: solid var(--purple); border-width: 0 4px 4px 0; rotate: 45deg; translate: 0 -4px; }
+  details[open] summary::after { rotate: 225deg; translate: 0 4px; }
+  details p { padding-bottom: var(--s4); max-width: 40em; }
+
+  footer { background: var(--pink); padding-top: var(--section); overflow: clip; }
+  .closing { display: grid; justify-items: center; gap: var(--s5); text-align: center; padding-bottom: var(--s6); }
+  .closing .actions { justify-content: center; }
+  .base { position: relative; background: var(--ink); color: #fff; padding-block: var(--s4); }
+  .base :focus-visible { outline-color: #fff; box-shadow: none; }
+  .base .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s2) var(--s4); }
+  .base p { font-family: var(--display); }
+  .base ul { display: flex; flex-wrap: wrap; gap: 0 var(--s4); }
+  .base a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  @media (max-width: 860px) {
+    .wide { display: none; }
+    .menu-button { display: block; }
+    .hero-grid, .host-grid, .faq-grid { grid-template-columns: minmax(0, 1fr); }
+    .hero-grid { gap: 0; }
+    .chatter { margin-top: var(--s5); }
+    .chatter { gap: var(--s4); }
+    .chatter li:nth-child(3) { display: none; }
+    .scenes { grid-template-columns: minmax(0, 1fr); gap: var(--s6); }
+    .types { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .figure { width: min(100%, 150px); }
+    .wall li:nth-child(even) { margin-top: 0; }
+  }
+  @media (max-width: 480px) {
+    .actions { flex-direction: column; align-self: stretch; width: 100%; }
+    .steps li { padding-left: 72px; }
+  }
+</style>

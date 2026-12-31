@@ -1,0 +1,41 @@
+---
+interface Props {
+  href: string;
+  color?: string;
+  dashed?: boolean;
+  class?: string;
+}
+const { href, color = '#fff', dashed = false, class: className } = Astro.props;
+---
+
+<a class:list={['bubble', { dashed }, className]} href={href} style={`--c:${color}`}><slot /></a>
+
+<style>
+  .bubble {
+    position: relative;
+    display: block;
+    padding: var(--s3) var(--s4);
+    border-radius: var(--radius);
+    background: var(--c);
+    color: var(--ink);
+    font-weight: 700;
+    line-height: 1.5;
+    text-decoration: none;
+    transition: transform 0.2s ease-out;
+  }
+  .bubble::after {
+    content: '';
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 40px;
+    width: 24px;
+    height: 20px;
+    background: var(--c);
+    clip-path: polygon(0 0, 100% 0, 15% 100%);
+  }
+  .bubble:hover { transform: translateY(-6px) rotate(-1deg); }
+  .bubble:active { transform: scale(0.98); }
+  .dashed { background: transparent; color: #fff; border: 3px dashed currentColor; }
+  .dashed::after { content: none; }
+  @media (prefers-reduced-motion: reduce) { .bubble { transition: none; } .bubble:hover { transform: none; } }
+</style>
