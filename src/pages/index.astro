@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import Bubble from '@/components/Bubble.astro';
 import Crowd from '@/components/Crowd.astro';
+import ExternalLink from '@/components/ExternalLink.astro';
 import Person from '@/components/Person.astro';
 import Scene from '@/components/Scene.astro';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -58,7 +59,7 @@ const jsonLd = {
         <div>
           <p class="lead">DojoMeetingは、CoderDojoに関心のある人たちが、気軽につながり、情報交換を楽しむ場です。</p>
           <div class="actions">
-            <a class="button" href={LINKS.connpass}>開催予定をconnpassで見る</a>
+            <ExternalLink class="button" href={LINKS.connpass}>開催予定をconnpassで見る</ExternalLink>
             <button class="button light" type="button" data-greet>みんなに手をふる</button>
           </div>
         </div>
@@ -134,7 +135,7 @@ const jsonLd = {
           <li>
             <h3>connpassを使うなら、知らせる</h3>
             <p>告知と参加者募集に、DojoMeetingのconnpassを使えます。使わなくてもかまいません。</p>
-            <p><a href={LINKS.requestConnpass}>GitHubでconnpassのアカウントを知らせる</a></p>
+            <p><ExternalLink href={LINKS.requestConnpass}>GitHubでconnpassのアカウントを知らせる</ExternalLink></p>
           </li>
           <li><h3>集まって、話す</h3><p>出ている話題から選んでも、その場の話でも。</p></li>
         </ol>
@@ -155,8 +156,8 @@ const jsonLd = {
     <div class="wrap closing">
       <h2>まずは気軽に<wbr />集まって<br />話してみませんか</h2>
       <div class="actions">
-        <a class="button" href={LINKS.connpass}>開催予定をconnpassで見る</a>
-        <a class="button light" href={LINKS.newTopic}>話したい話題を出す</a>
+        <ExternalLink class="button" href={LINKS.connpass}>開催予定をconnpassで見る</ExternalLink>
+        <ExternalLink class="button light" href={LINKS.newTopic}>話したい話題を出す</ExternalLink>
       </div>
     </div>
     <Crowd />
@@ -164,9 +165,9 @@ const jsonLd = {
       <div class="wrap">
         <p>{SITE.name}</p>
         <ul>
-          <li><a href={LINKS.connpass}>connpass</a></li>
-          <li><a href={LINKS.repo}>GitHub</a></li>
-          <li><a href={LINKS.topics}>話題の一覧</a></li>
+          <li><ExternalLink href={LINKS.connpass}>connpass</ExternalLink></li>
+          <li><ExternalLink href={LINKS.repo}>GitHub</ExternalLink></li>
+          <li><ExternalLink href={LINKS.topics}>話題の一覧</ExternalLink></li>
         </ul>
       </div>
     </div>

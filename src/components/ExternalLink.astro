@@ -1,0 +1,9 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+/** サイトの外へのリンク。必ず新しいタブで開く */
+type Props = Omit<HTMLAttributes<'a'>, 'target' | 'rel'> & { href: string };
+const { href, ...rest } = Astro.props;
+---
+
+<a {...rest} href={href} target="_blank" rel="noopener"><slot /><span class="visually-hidden">（新しいタブで開く）</span></a>
