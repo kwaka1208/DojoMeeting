@@ -1,4 +1,6 @@
 ---
+import ExternalLink from './ExternalLink.astro';
+
 interface Props {
   href: string;
   color?: string;
@@ -8,7 +10,7 @@ interface Props {
 const { href, color = '#fff', dashed = false, class: className } = Astro.props;
 ---
 
-<a class:list={['bubble', { dashed }, className]} href={href} style={`--c:${color}`}><slot /></a>
+<ExternalLink class:list={['bubble', { dashed }, className]} href={href} style={`--c:${color}`}><slot /></ExternalLink>
 
 <style>
   .bubble {
